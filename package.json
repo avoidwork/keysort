@@ -29,24 +29,22 @@
     "node": ">=14.0.0"
   },
   "scripts": {
-    "build": "npm run lint && rm -rf dist && npm run rollup && npm run mocha",
+    "build": "npm run lint && npm run rollup",
     "changelog": "auto-changelog -p",
-    "fix": "eslint --fix *.js src/*.js test/*.js",
-    "lint": "eslint *.js src/*.js test/*.js",
-    "mocha": "nyc mocha test/*.js",
+    "fix": "oxlint --fix *.js src test && oxfmt *.js src test --write",
+    "lint": "oxlint *.js src test && oxfmt *.js src/*.js test/*.js --check",
     "rollup": "rollup --config",
-    "test": "npm run lint && npm run mocha",
+    "test": "npm run lint && node --test test/**/*.js",
     "types": "npx -p typescript tsc src/keysort.js --declaration --allowJs --emitDeclarationOnly --outDir types",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "dependencies": {},
   "devDependencies": {
     "@rollup/plugin-terser": "^1.0.0",
     "auto-changelog": "^2.4.0",
-    "eslint": "^8.51.0",
     "husky": "^9.0.1",
-    "mocha": "^12.0.0",
-    "nyc": "^18.0.0",
+    "oxfmt": "^0.75.0",
+    "oxlint": "^1.87.0",
     "rollup": "^4.0.2",
     "typescript": "^7.0.2"
   },
