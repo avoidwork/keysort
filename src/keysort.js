@@ -1,9 +1,11 @@
-import {explode} from "./explode.js";
-import {BRACE_END, BRACE_START, NOT_DOT} from "./regex.js";
-import {DESC, EMPTY, NOT_UNDEFINED, PERIOD, SPACE, SPACE_DESC} from "./constants.js";
+import { explode } from "./explode.js";
+import { BRACE_END, BRACE_START, NOT_DOT } from "./regex.js";
+import { DESC, EMPTY, NOT_UNDEFINED, PERIOD, SPACE, SPACE_DESC } from "./constants.js";
 
-export function keysort (obj = [], query = "", toSorted = false) {
-	const queries = explode(query.replace(/\s*asc/ig, EMPTY).replace(/\s*desc/ig, SPACE_DESC)).map(i => i.split(SPACE)),
+export function keysort(obj = [], query = "", toSorted = false) {
+	const queries = explode(query.replace(/\s*asc/gi, EMPTY).replace(/\s*desc/gi, SPACE_DESC)).map(
+			(i) => i.split(SPACE),
+		),
 		sorts = [];
 
 	for (const [a, b] of queries) {
