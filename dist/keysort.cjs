@@ -7,51 +7,87 @@
  */
 'use strict';
 
+/**
+ * Splits a string on a separator.
+ *
+ * @param {string} obj The string to split
+ * @param {string} [arg=","] The separator
+ * @returns {string[]} The split parts
+ */
 function explode(obj, arg = ",") {
 	return obj.trim().split(new RegExp(`\\s*${arg}\\s*`));
 }
 
-const NOT_DOT = /-|\s/;
-const BRACE_START = '["';
-const BRACE_END = '"]';
-
+/**
+ * The descending sort modifier.
+ * @type {string}
+ */
 const DESC = "desc";
+
+/**
+ * An empty string.
+ * @type {string}
+ */
 const EMPTY = "";
-const NOT_UNDEFINED = " !== undefined";
-const PERIOD = ".";
+
+/**
+ * The space character used as a separator.
+ * @type {string}
+ */
 const SPACE = " ";
+
+/**
+ * The descending sort modifier with a leading space.
+ * @type {string}
+ */
 const SPACE_DESC = " desc";
 
+/**
+ * Gets a value from an object using a dot or bracket notation key.
+ *
+ * @param {Object} obj The object to access
+ * @param {string} key The key (dot or bracket notation)
+ * @returns {*} The value at the key, or undefined
+ */
+const get = (obj, key) => {
+	const segments = [...key.matchAll(/([^.[\]]+)|\[['"]([^'"]+)['"]\]/g)].map((m) => m[1] ?? m[2]);
+
+	return segments.reduce((acc, part) => acc?.[part], obj);
+};
+
+/**
+ * Sorts an Array of Objects with SQL ORDER BY clause syntax.
+ *
+ * @param {Array} [obj=[]] The array of objects to sort
+ * @param {string} [query=""] The SQL ORDER BY clause query string
+ * @param {boolean} [toSorted=false] Whether to return a new sorted array (true) or sort in place (false)
+ * @returns {Array} The sorted array
+ */
 function keysort(obj = [], query = "", toSorted = false) {
 	const queries = explode(query.replace(/\s*asc/gi, EMPTY).replace(/\s*desc/gi, SPACE_DESC)).map(
-			(i) => i.split(SPACE),
-		),
-		sorts = [];
+		(i) => i.split(SPACE),
+	);
 
-	for (const [a, b] of queries) {
-		const y = b === DESC ? 1 : -1,
-			x = -y;
+	const comparator = (a, b) => {
+		for (const [key, modifier] of queries) {
+			const y = modifier === DESC ? 1 : -1,
+				x = -y,
+				av = get(a, key),
+				bv = get(b, key);
 
-		let s = PERIOD,
-			e = EMPTY;
-
-		if (NOT_DOT.test(a)) {
-			s = BRACE_START;
-			e = BRACE_END;
+			if (av !== undefined && bv !== undefined) {
+				if (av < bv) return y;
+				if (av > bv) return x;
+			} else {
+				if (av !== undefined) return y;
+				if (bv !== undefined) return x;
+			}
 		}
 
-		sorts.push(`if (a${s}${a}${e}${NOT_UNDEFINED} && b${s}${a}${e}${NOT_UNDEFINED}) {`);
-		sorts.push(`  if (a${s}${a}${e} < b${s}${a}${e}) return ${y};`);
-		sorts.push(`  if (a${s}${a}${e} > b${s}${a}${e}) return ${x};`);
-		sorts.push("} else {");
-		sorts.push(`  if (a${s}${a}${e}${NOT_UNDEFINED}) return ${y};`);
-		sorts.push(`  if (b${s}${a}${e}${NOT_UNDEFINED}) return ${x};`);
-		sorts.push("}");
-	}
+		return 0;
+	};
 
-	sorts.push("return 0;");
-
-	return obj[toSorted ? "toSorted" : "sort"](new Function("a", "b", sorts.join("\n")));
+	return obj[toSorted ? "toSorted" : "sort"](comparator);
 }
 
 exports.keysort = keysort;
