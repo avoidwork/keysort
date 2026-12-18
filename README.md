@@ -33,5 +33,5 @@ keysort has 100% code coverage with its tests.
 Sorts an `Array` of `Objects` with SQL ORDER BY clause syntax. If `toSorted` is `true`, a new sorted `Array` is returned.
 
 ## License
-Copyright (c) 2023 Jason Mulligan  
+Copyright (c) 2026 Jason Mulligan  
 Licensed under the BSD-3 license.
